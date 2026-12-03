@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: boardly-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install --include=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    plan: free
+    envVars:
+      - key: CLIENT_ORIGIN
+        sync: false
