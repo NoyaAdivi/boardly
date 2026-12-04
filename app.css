@@ -80,3 +80,4 @@ body.view-board main{ max-width:1180px }
 .lab-pick input:checked + span{ box-shadow:0 0 0 3px var(--navy); transform:scale(1.1) } .lab-pick input:focus-visible + span{ outline:3px solid var(--sky-d); outline-offset:3px }
 .item.on-b{ border-color:var(--sky) }
 .set-row[aria-pressed="true"]{ background:var(--sky-l) }
+@media (min-width:1280px){ body.view-board main{ max-width:min(1600px,95vw)!important } }
