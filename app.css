@@ -81,3 +81,26 @@ body.view-board main{ max-width:1180px }
 .item.on-b{ border-color:var(--sky) }
 .set-row[aria-pressed="true"]{ background:var(--sky-l) }
 @media (min-width:1280px){ body.view-board main{ max-width:min(1600px,95vw)!important } }
+
+/* =========================================================
+   Boardly · its own look (palette, type, shapes, motion)
+   ========================================================= */
+:root{ --navy:#1f3b3a; --navy-2:#2e6c67; --sky:#ff9f8a; --sky-d:#b74530; --sky-m:#ffe1da; --sky-l:#fff3f0; --teal:#18796c; --mint:#d5f3ec; --mint-d:#18796c; --sand:#fff0c2; --sand-d:#876400; --coral:#b83969; --coral-l:#ffe0ea; --lilac:#fff0c2; --lilac-d:#876400; --blush:#ffe0ea; --blush-d:#b83969; --bg:#fff9f5; --bg2:#fdefe8; --ink:#1f3b3a; --muted:#5c6e6c; --line:#f5e0d5; --line-2:#eac6b6; --grad:linear-gradient(120deg,#ffcdbf,#c2efe5,#ffeaa8); --grad-2:linear-gradient(120deg,#ff9f8a,#79d6c5,#ffd36b,#ff9f8a); --fx-bar:linear-gradient(90deg,#ff9f8a,#79d6c5,#ffd36b,#ff9f8a); --press:0 4px 0 #f3b8a8 }
+:root{ --font:"Heebo",system-ui,sans-serif; --head:"Secular One","Heebo",system-ui,sans-serif; --r:12px; --r-sm:9px }
+html[data-theme="dark"]{ --navy:#fdf1ec; --navy-2:#ffc2b3; --sky:#ffab97; --sky-d:#ffab97; --sky-m:#5a2d26; --sky-l:#3a201c; --teal:#7fe0cf; --mint:#173d38; --mint-d:#7fe0cf; --sand:#3d3416; --sand-d:#ffd979; --coral:#ff9cc0; --coral-l:#43202f; --lilac:#3d3416; --lilac-d:#ffd979; --blush:#43202f; --blush-d:#ff9cc0; --bg:#17201f; --bg2:#1e2928; --ink:#fdf1ec; --muted:#a9bcba; --line:#2f4140; --line-2:#3d5452; --grad:linear-gradient(120deg,#d97a66,#4fb3a3,#d6ad45); --grad-2:linear-gradient(120deg,#ff9f8a,#5fcab8,#e8c25a,#ff9f8a); --fx-bar:linear-gradient(90deg,#ff9f8a,#5fcab8,#e8c25a,#ff9f8a); --card:rgba(31,44,43,.9); --solid:#223231 }
+.blobs span:nth-child(1){ background:#ffd9cf!important }
+.blobs span:nth-child(2){ background:#cdf1e8!important }
+.blobs span:nth-child(3){ background:#fff0c2!important }
+.blobs span:nth-child(4){ background:#ffe0ea!important }
+.bg::after{ background:conic-gradient(from 0deg at 50% 50%,#ff9f8a33,#79d6c533,#ffd36b33,#ff9f8a33)!important }
+::selection{ background:#ffe1da; color:#1f3b3a }
+
+/* Boardly: a team board. Graph paper and sticky notes with pins */
+.bg{ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important; background-size:28px 28px!important }
+body.view-home .stat,body.view-home #dyn > section.card:not(.hello){ transform:rotate(-.6deg); transition:transform .35s var(--ease),box-shadow .35s }
+body.view-home .stat:nth-child(even),body.view-home #dyn > section.card:not(.hello):nth-child(even){ transform:rotate(.7deg) }
+body.view-home .stat:hover,body.view-home #dyn > section.card:not(.hello):hover{ transform:rotate(0) translateY(-4px) }
+.stat::before{ content:""; position:absolute; top:-6px; left:50%; width:14px; height:14px; margin-left:-7px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--sky-d) 22%); box-shadow:0 3px 4px rgba(0,0,0,.18); z-index:2 }
+h1,h2{ letter-spacing:.01em; font-weight:400 }
+.tabbar .tab.on,.topnav .on{ box-shadow:0 3px 0 var(--sky-d) inset }
