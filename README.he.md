@@ -100,7 +100,7 @@
       <ul>
         <li><a href="noya-kit.js"><b>כפתור נגישות שאפשר להזיז</b></a></li>
         <li><b>מצב כהה</b>, עברית ואנגלית</li>
-        <li><a href="theme.css"><b>עיצוב לוח נעצים</b></a> משלו: פתקים בפסטל עם נעצים, כותרות בכתב יד, ופתק שנגרר מ"לעשות" ל"בוצע" בזמן שחברי הצוות מצטרפים</li>
+        <li><a href="theme.css"><b>עיצוב לוח נעצים</b></a> משלו: פתקים בפסטל עם נעצים, כותרות עגולות ורכות, ופתק שנגרר מ"לעשות" ל"בוצע" בזמן שחברי הצוות מצטרפים</li>
         <li><b>תפריט קבוע</b> שנשאר באותו מקום בכל עמוד, עם כפתור הגדרות אחד לשפה, מצב כהה ועזרה</li>
         <li><a href="faq.js"><b>שאלות נפוצות עם חיפוש</b></a></li>
       </ul>
@@ -188,7 +188,7 @@ boardly/
 <details dir="rtl">
 <summary><b>🙏 קרדיטים</b></summary>
 
-[Supabase JS](https://github.com/supabase/supabase-js) (MIT) · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) · גופנים [Playpen Sans Hebrew](https://fonts.google.com/specimen/Playpen+Sans+Hebrew), [Secular One](https://fonts.google.com/specimen/Secular+One) ו־[Heebo](https://fonts.google.com/specimen/Heebo) (SIL OFL) · העיצוב מבוסס על [Nestly](https://github.com/NoyaAdivi/nestly)
+[Supabase JS](https://github.com/supabase/supabase-js) (MIT) · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) · גופנים [Rubik](https://fonts.google.com/specimen/Rubik) ו־[Varela Round](https://fonts.google.com/specimen/Varela+Round) (SIL OFL) · העיצוב מבוסס על [Nestly](https://github.com/NoyaAdivi/nestly)
 </details>
 
 <div dir="rtl">

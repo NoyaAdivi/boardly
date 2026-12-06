@@ -100,7 +100,7 @@
       <ul>
         <li><a href="noya-kit.js"><b>A draggable accessibility button</b></a></li>
         <li><b>Dark mode</b>, Hebrew and English</li>
-        <li>Its own <a href="theme.css"><b>pin board design</b></a>: pastel notes with push pins, handwritten titles, and a note dragged from "to do" to "done" while teammates pop in</li>
+        <li>Its own <a href="theme.css"><b>pin board design</b></a>: pastel notes with push pins, soft round titles, and a note dragged from "to do" to "done" while teammates pop in</li>
         <li>A <b>fixed menu</b> that stays in the same place on every page, with one settings button for language, dark mode and help</li>
         <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
       </ul>
@@ -188,7 +188,7 @@ boardly/
 <details>
 <summary><b>🙏 Credits</b></summary>
 
-[Supabase JS](https://github.com/supabase/supabase-js) (MIT) · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) · Fonts [Playpen Sans Hebrew](https://fonts.google.com/specimen/Playpen+Sans+Hebrew), [Secular One](https://fonts.google.com/specimen/Secular+One) and [Heebo](https://fonts.google.com/specimen/Heebo) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
+[Supabase JS](https://github.com/supabase/supabase-js) (MIT) · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) · Fonts [Rubik](https://fonts.google.com/specimen/Rubik) and [Varela Round](https://fonts.google.com/specimen/Varela+Round) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
 </details>
 
 <div>
