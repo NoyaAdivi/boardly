@@ -41,13 +41,15 @@
   }
 
   /* ---------- live sync ---------- */
+  // each open tab gets its own id, so two tabs of the same person also stay in sync
+  const TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
   function send(b) {
-    const msg = { type: 'state', board: b, from: me.id };
+    const msg = { type: 'state', board: b, from: me.id, tab: TAB };
     try { bc && bc.postMessage(msg); } catch { }
     try { ch && ch.send({ type: 'broadcast', event: 'state', payload: msg }); } catch { }
   }
   function receive(msg) {
-    if (!msg || msg.from === me.id) return;
+    if (!msg || msg.tab === TAB || (!msg.tab && msg.from === me.id)) return;
     if (msg.type === 'state') {
       const inc = msg.board, have = boards[inc.id];
       if (!have || inc.v > have.v) {
@@ -62,7 +64,7 @@
     if (ch) { try { ch.unsubscribe(); } catch { } ch = null; }
     online = {}; K().setSync('local');
     if (!cur) return;
-    if ('BroadcastChannel' in window) { try { bc && bc.close(); bc = new BroadcastChannel('boardly'); bc.onmessage = e => receive(e.data); bc.postMessage({ type: 'hello', id: cur, from: me.id }); } catch { } }
+    if ('BroadcastChannel' in window) { try { bc && bc.close(); bc = new BroadcastChannel('boardly'); bc.onmessage = e => receive(e.data); bc.postMessage({ type: 'hello', id: cur, from: me.id, tab: TAB }); } catch { } }
     if (!CFG.supabaseUrl || !window.supabase) return;
     try {
       const sb = connect.sb || (connect.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey));
@@ -78,7 +80,7 @@
         K().setSync(Object.keys(online).length > 1 ? 'live' : 'ok'); if (cur === id) K().refresh();
       });
       ch.subscribe(async s => {
-        if (s === 'SUBSCRIBED') { K().setSync('ok'); await ch.track({ id: me.id, name: me.name, emoji: me.emoji, role: myRole(boards[id]) }); ch.send({ type: 'broadcast', event: 'hello', payload: { type: 'hello', id, from: me.id } }); if (boards[id]) send(boards[id]); }
+        if (s === 'SUBSCRIBED') { K().setSync('ok'); await ch.track({ id: me.id, name: me.name, emoji: me.emoji, role: myRole(boards[id]) }); ch.send({ type: 'broadcast', event: 'hello', payload: { type: 'hello', id, from: me.id, tab: TAB } }); if (boards[id]) send(boards[id]); }
         if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') K().setSync('local');
       });
     } catch (e) { console.warn(e); K().setSync('local'); }
