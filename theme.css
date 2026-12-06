@@ -25,7 +25,7 @@ h1,h2,h3,.brand-txt b,.o-hand{ font-family:var(--t-display)!important; font-weig
 
 /* the menu: a cork strip where the current page is a pinned note */
 .topbar{ border-color:var(--nav-line)!important }
-@media (min-width:880px){ .topbar{ border-inline-end:6px solid var(--o-frame)!important } }
+.topbar{ border-bottom:5px solid var(--o-frame)!important }
 .tnav.on,.tab.on{ background:var(--o-butter)!important; box-shadow:0 8px 14px -10px rgba(80,60,20,.45)!important; border-radius:6px!important }
 .tnav.on::before,.tab.on::before{ content:""; position:absolute; top:-4px; inset-inline-start:50%; width:12px; height:12px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff 0 2px,var(--o-pin) 3px); box-shadow:0 2px 3px rgba(0,0,0,.25) }
 .tnav{ position:relative }
