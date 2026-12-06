@@ -100,7 +100,8 @@
       <ul>
         <li><a href="noya-kit.js"><b>A draggable accessibility button</b></a></li>
         <li><b>Dark mode</b>, Hebrew and English</li>
-        <li>The <a href="styles.css"><b>Nestly</b></a> design: navy, sky blue and mint</li>
+        <li>Its own <a href="theme.css"><b>pin board design</b></a>: pastel notes with push pins, handwritten titles, and a note dragged from "to do" to "done" while teammates pop in</li>
+        <li>A <b>fixed menu</b> that stays in the same place on every page, with one settings button for language, dark mode and help</li>
         <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
       </ul>
     </td>
@@ -167,8 +168,10 @@ boardly/
 ├── index.html            App shell
 ├── app.js                Board, dragging, live sync, roles
 ├── config.js             Supabase URL and anon key
-├── styles.css            Nestly design, animations, dark mode
+├── styles.css            Shared layout, fixed menu, dark mode
 ├── app.css               Components of this site
+├── theme.css             The site's own design
+├── theme.js              The motion of that design
 ├── core.js               Navigation, sheets, language, toasts
 ├── noya-kit.js           Draggable accessibility button + dark mode
 ├── noya-app.js           FAQ, installable app
@@ -185,7 +188,7 @@ boardly/
 <details>
 <summary><b>🙏 Credits</b></summary>
 
-[Supabase JS](https://github.com/supabase/supabase-js) (MIT) · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) · Fonts [Rubik](https://fonts.google.com/specimen/Rubik) and [Fredoka](https://fonts.google.com/specimen/Fredoka) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
+[Supabase JS](https://github.com/supabase/supabase-js) (MIT) · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) · Fonts [Playpen Sans Hebrew](https://fonts.google.com/specimen/Playpen+Sans+Hebrew), [Secular One](https://fonts.google.com/specimen/Secular+One) and [Heebo](https://fonts.google.com/specimen/Heebo) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
 </details>
 
 <div>

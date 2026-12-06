@@ -1,0 +1,100 @@
+/* =====================================================================
+   Boardly · "Pin board" design
+   A warm pin board: notes in pastel paper with push pins, handwritten
+   titles, and in the greeting a note is dragged from "to do" to "done"
+   while teammates pop in. theme.js adds the scene.
+   ===================================================================== */
+:root{
+  --o-board:#f7ecdd; --o-frame:#e8d3b8; --o-ink:#33403f; --o-paper:#fffaf2;
+  --o-butter:#fff0b3; --o-pink:#ffd9e4; --o-mint:#d4f3e8; --o-sky:#dbecff; --o-peach:#ffdccc;
+  --o-pin:#f0857a; --o-pin2:#8f7cf0; --o-pin3:#3fa58a;
+  --t-display:"Playpen Sans Hebrew","Secular One","Heebo",cursive;
+  --nav-bg:#f7ecdd; --nav-ink:#33403f; --nav-muted:#6c6a5e; --nav-line:#e8d3b8; --nav-on:#fff0b3; --nav-on-ink:#33403f; --nav-hover:#f1e2cc; --nav-font:"Heebo",system-ui,sans-serif;
+}
+html[data-theme="dark"]{
+  --o-board:#2a241d; --o-frame:#4a3d2e; --o-ink:#f6efe6; --o-paper:#26221d;
+  --o-butter:#4a4120; --o-pink:#4a2633; --o-mint:#1c3d34; --o-sky:#1e3048; --o-peach:#47291f;
+  --nav-bg:#231e18; --nav-ink:#f6efe6; --nav-muted:#bcae9c; --nav-line:#3e3327; --nav-on:#4a4120; --nav-on-ink:#fff4c2; --nav-hover:#2e2720;
+}
+body{ background:radial-gradient(900px 600px at 0 0,#ffe9dc 0,transparent 60%),radial-gradient(800px 600px at 100% 100%,#e2f6ef 0,transparent 60%),#fff8f0!important }
+html[data-theme="dark"] body{ background:radial-gradient(900px 600px at 0 0,#33221a 0,transparent 60%),radial-gradient(800px 600px at 100% 100%,#16302a 0,transparent 60%),#18140f!important }
+.bg{ background:none!important } .blobs,.spark{ display:none!important }
+.floaty{ opacity:.3!important; animation:o-float 12s ease-in-out infinite!important } @keyframes o-float{ 50%{ transform:translateY(-16px) rotate(-10deg) } }
+
+h1,h2,h3,.brand-txt b,.o-hand{ font-family:var(--t-display)!important; font-weight:700!important }
+
+/* the menu: a cork strip where the current page is a pinned note */
+.topbar{ border-color:var(--nav-line)!important }
+@media (min-width:880px){ .topbar{ border-inline-end:6px solid var(--o-frame)!important } }
+.tnav.on,.tab.on{ background:var(--o-butter)!important; box-shadow:0 8px 14px -10px rgba(80,60,20,.45)!important; border-radius:6px!important }
+.tnav.on::before,.tab.on::before{ content:""; position:absolute; top:-4px; inset-inline-start:50%; width:12px; height:12px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff 0 2px,var(--o-pin) 3px); box-shadow:0 2px 3px rgba(0,0,0,.25) }
+.tnav{ position:relative }
+.tabbar{ border-radius:14px!important; background:var(--nav-bg)!important; border:3px solid var(--o-frame)!important }
+
+
+/* ---------- hero: the greeting beside its animated scene (added by theme.js) ---------- */
+.hello.t-hello{ display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:22px!important; margin-top:14px; overflow:hidden; isolation:isolate }
+.hello.t-hello .hello-art,.hello.t-hello .mk-scene{ display:none!important }
+.hello.t-hello h1{ font-size:clamp(1.65rem,5.6vw,2.45rem)!important; line-height:1.15!important }
+.t-scene{ position:relative; height:176px; margin-top:6px; pointer-events:none }
+.t-scene svg{ width:100%; height:100%; display:block; overflow:visible }
+.t-scene text{ font-family:var(--t-display); }
+@media (min-width:880px){
+  .hello.t-hello{ grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-areas:"d s" "h s" "p s"; column-gap:32px; align-items:center; padding:30px!important }
+  .hello.t-hello .date{ grid-area:d; justify-self:start } .hello.t-hello h1{ grid-area:h } .hello.t-hello .sub{ grid-area:p; align-self:start }
+  .t-scene{ grid-area:s; height:220px; margin:0 }
+}
+/* entrance: sections rise one after the other, only when you move to another screen */
+.t-enter .view > *{ animation:t-in .55s cubic-bezier(.2,.8,.3,1) both!important }
+.t-enter .view > :nth-child(2){ animation-delay:.07s!important } .t-enter .view > :nth-child(3){ animation-delay:.14s!important }
+.t-enter .view > :nth-child(4){ animation-delay:.21s!important } .t-enter .view > :nth-child(n+5){ animation-delay:.28s!important }
+@keyframes t-in{ from{ opacity:0; transform:translateY(18px) } to{ opacity:1; transform:none } }
+.t-enter .t-pop{ animation:t-pop .6s cubic-bezier(.34,1.56,.64,1) both .25s }
+@keyframes t-pop{ from{ opacity:0; transform:scale(.6) } }
+/* the shared shell's small hover jumps are off: buttons only press down a little */
+.btn:hover,.btn.soft:hover,.btn.primary:hover,.chip:hover,.link-btn:hover,.i-btn:hover,.set-row:hover,.stat:hover,.feat:hover{ transform:none!important }
+.btn:active,.chip:active,.i-btn:active{ transform:translateY(2px)!important }
+.btn.primary::after{ display:none!important }
+
+.hello.t-hello{ background:var(--o-paper); border:2px solid var(--o-frame); border-radius:16px; box-shadow:0 18px 30px -24px rgba(80,60,20,.45) }
+.hello .date{ font-family:var(--t-display)!important; background:var(--o-butter)!important; color:var(--o-ink)!important; border-radius:4px!important; transform:rotate(-2deg); box-shadow:0 6px 10px -8px rgba(80,60,20,.5) }
+.o-move{ animation:o-move 8s cubic-bezier(.5,0,.3,1) infinite }
+@keyframes o-move{ 0%,10%{ transform:translate(300px,150px) } 22%{ transform:translate(300px,140px) } 50%,62%{ transform:translate(72px,96px) } 90%,100%{ transform:translate(72px,96px); opacity:0 } }
+html[dir=ltr] .o-move{ animation-name:o-move }
+.o-note{ animation:o-tilt 8s ease-in-out infinite } @keyframes o-tilt{ 0%,10%{ transform:rotate(0) } 22%,46%{ transform:rotate(-7deg) scale(1.06) } 54%,100%{ transform:rotate(2deg) } }
+.o-check{ transform-box:fill-box; transform-origin:center; animation:o-chk 8s ease infinite } @keyframes o-chk{ 0%,52%{ opacity:0; transform:scale(0) } 58%{ opacity:1; transform:scale(1.25) } 62%,100%{ opacity:1; transform:scale(1) } }
+.o-hand-c{ animation:o-cur 8s ease infinite } @keyframes o-cur{ 0%,8%,64%,100%{ opacity:0 } 14%,56%{ opacity:1 } }
+.o-av{ transform-box:fill-box; transform-origin:center; animation:o-av 8s ease infinite } .o-av.a2{ animation-delay:.25s } .o-av.a3{ animation-delay:.5s }
+@keyframes o-av{ 0%,4%{ transform:scale(0) } 10%,100%{ transform:scale(1) } }
+
+/* cards: pinned notes in turns of pastel paper */
+.card,.stat{ background:var(--o-paper)!important; border:0!important; border-radius:4px 4px 18px 4px!important; box-shadow:0 1px 0 rgba(0,0,0,.04),0 16px 22px -18px rgba(80,60,20,.5)!important; overflow:visible!important }
+.card::before,.stat::before{ content:""; position:absolute; top:-7px; inset-inline-start:50%; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff 0 2.5px,var(--o-pin) 3.5px); box-shadow:0 3px 4px rgba(0,0,0,.22); z-index:2 }
+.card:nth-of-type(3n+2)::before,.stat:nth-child(2)::before{ background:radial-gradient(circle at 35% 35%,#fff 0 2.5px,var(--o-pin2) 3.5px) }
+.card:nth-of-type(3n+3)::before,.stat:nth-child(3)::before{ background:radial-gradient(circle at 35% 35%,#fff 0 2.5px,var(--o-pin3) 3.5px) }
+.stat:nth-child(1){ background:var(--o-butter)!important } .stat:nth-child(2){ background:var(--o-pink)!important } .stat:nth-child(3){ background:var(--o-mint)!important }
+.stat{ transform:rotate(-.6deg) } .stat:nth-child(2){ transform:rotate(.7deg) }
+.stat .n{ font-family:var(--t-display)!important; color:var(--o-ink)!important }
+.ring .fg{ stroke:var(--o-pin)!important } .ring .bgc{ stroke:color-mix(in srgb,var(--o-pin) 22%,transparent)!important }
+.task{ border:0!important; border-radius:3px 3px 14px 3px!important; box-shadow:0 10px 16px -12px rgba(80,60,20,.55)!important }
+.task:nth-child(4n+1){ background:var(--o-butter)!important } .task:nth-child(4n+2){ background:var(--o-mint)!important } .task:nth-child(4n+3){ background:var(--o-pink)!important } .task:nth-child(4n+4){ background:var(--o-sky)!important }
+.kan,.col{ border-radius:16px!important }
+.list .item{ background:var(--o-paper)!important; border:1.5px solid var(--o-frame)!important; border-radius:6px!important; box-shadow:none!important }
+.btn{ border-radius:8px!important }
+.btn.primary,.top-add{ background:var(--o-peach)!important; color:#7a3424!important; border:2px solid #f1b9a6!important; box-shadow:0 3px 0 #efb3a0!important }
+html[data-theme="dark"] .btn.primary{ color:#ffd9cc!important; border-color:#6b3a2c!important; box-shadow:0 3px 0 #1a1410!important }
+.btn.soft{ background:var(--o-paper)!important; border:1.5px solid var(--o-frame)!important; box-shadow:none!important }
+.chip[aria-pressed="true"]{ background:var(--o-butter)!important; color:var(--o-ink)!important; border-color:#e9d27a!important; box-shadow:none!important }
+.fab{ border-radius:10px!important; background:var(--o-peach)!important; color:#7a3424!important; box-shadow:0 4px 0 #efb3a0!important }
+.page-h h1::after{ height:4px!important; border-radius:4px; background:var(--o-pin)!important; transform:rotate(-1deg) }
+.t-enter .card,.t-enter .stat{ animation-name:o-in!important }
+@keyframes o-in{ from{ opacity:0; transform:translateY(-24px) rotate(-3deg) } 70%{ transform:translateY(3px) rotate(.5deg) } to{ opacity:1 } }
+/* the board itself: columns are cork strips, cards are sticky notes */
+.kcol{ background:color-mix(in srgb,var(--o-board) 85%,transparent)!important; border:2px solid var(--o-frame)!important; border-radius:14px!important; box-shadow:none!important }
+.kcard{ border:0!important; border-radius:3px 3px 14px 3px!important; box-shadow:0 10px 16px -12px rgba(80,60,20,.55)!important }
+.kcard:nth-child(4n+1){ background:var(--o-butter)!important } .kcard:nth-child(4n+2){ background:var(--o-mint)!important } .kcard:nth-child(4n+3){ background:var(--o-pink)!important } .kcard:nth-child(4n+4){ background:var(--o-sky)!important }
+.kcard .kbody,.kcard b{ font-family:var(--t-display) }
+
+/* ---------- calm modes ---------- */
+@media (prefers-reduced-motion:reduce){ .t-scene *,.t-bgfx *,.t-enter .view > *{ animation:none!important } }
+html.nk-still .t-scene *,html.nk-still .t-bgfx *,html.nk-still .t-enter .view > *{ animation:none!important }
