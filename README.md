@@ -101,7 +101,7 @@
         <li><a href="noya-kit.js"><b>A draggable accessibility button</b></a></li>
         <li><b>Dark mode</b>, Hebrew and English</li>
         <li>Its own <a href="theme.css"><b>pin board design</b></a>: pastel notes with push pins, soft round titles, and a note dragged from "to do" to "done" while teammates pop in</li>
-        <li>A <b>fixed menu</b> that stays in the same place on every page, with one settings button for language, dark mode and help</li>
+        <li>A <b>fixed menu</b> that stays in the same place on every page, with plain buttons for language, dark mode, help and FAQ</li>
         <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
       </ul>
     </td>
