@@ -113,3 +113,29 @@ html[data-theme="dark"] body .nk-tab{background:#FFC9B8!important;color:#3A3345!
 /* polish: soft single-color buttons and readable text */
 .na-chip[aria-pressed=true]{background:#FFC9B8!important;color:#3A3345!important;border-color:transparent!important;box-shadow:0 6px 16px rgba(58,51,69,.12)!important}
 html:not([data-theme="dark"]) .nb-links a.on{color:rgb(158,88,51)!important}
+
+/* ===== Boardly signature: sticky notes on a soft board ===== */
+body .stats{grid-template-columns:repeat(3,1fr)!important;gap:20px!important}
+body .stats > .stat{grid-row:auto!important;grid-column:auto!important;border-radius:4px 4px 18px 4px!important;rotate:-1.5deg;transition:rotate .3s,translate .3s;box-shadow:0 16px 24px -18px rgba(80,60,40,.45)!important}
+body .stats > .stat:nth-child(1){background:#FFF1C2!important} body .stats > .stat:nth-child(2){background:#FFDDE6!important;rotate:1.2deg} body .stats > .stat:nth-child(3){background:#D3F2EA!important;rotate:-.5deg}
+html[data-theme="dark"] body .stats > .stat:nth-child(1){background:#3D3522!important} html[data-theme="dark"] body .stats > .stat:nth-child(2){background:#3D2730!important} html[data-theme="dark"] body .stats > .stat:nth-child(3){background:#1F3A35!important}
+body .stats > .stat:hover{rotate:0deg;translate:0 -5px}
+body .card{border-radius:6px 6px 22px 6px!important}
+body .card::after{content:"";position:absolute;top:-9px;inset-inline-start:50%;width:84px;height:20px;margin-inline-start:-42px;background:rgba(255,201,184,.55);rotate:-2deg;border-radius:3px;pointer-events:none}
+body .card{position:relative;overflow:visible!important}
+#faq .na-item{border-radius:4px 4px 18px 4px!important}
+#faq .na-item:nth-child(3n+1){rotate:-.4deg} #faq .na-item:nth-child(3n+2){rotate:.3deg}
+
+@media (max-width:640px){
+ body .stats{grid-template-columns:1fr 1fr!important}
+ body .stats > .ring-card{grid-column:1/-1!important}
+}
+#dyn > .card:nth-of-type(3n+1),#dyn .grid > .card:nth-child(3n+1){background:#FFF6DA!important}
+#dyn > .card:nth-of-type(3n+2),#dyn .grid > .card:nth-child(3n+2){background:#FFE9EF!important}
+#dyn > .card:nth-of-type(3n),#dyn .grid > .card:nth-child(3n){background:#E3F6F1!important}
+html[data-theme="dark"] #dyn .card{background:var(--solid)!important}
+#dyn .card{rotate:-.4deg} #dyn .card:nth-of-type(even){rotate:.4deg}
+
+/* polish 2 */
+html:not([data-theme="dark"]) .na-eye,html:not([data-theme="dark"]) .na-tag{color:#963F2C!important}
+.to-top,.na-top{background:#FFE1D8!important;color:#B0553F!important;border-color:transparent!important}
