@@ -9,7 +9,7 @@
   const EMO = ['🦊', '🐼', '🐨', '🦁', '🐸', '🐙', '🦄', '🐝', '🐧', '🦉', '🐢', '🐳'];
   const LABELS = [['sky', '#7cc4ef'], ['mint', '#8fdcc0'], ['lilac', '#b4a9f2'], ['blush', '#f6b8c6'], ['navy', '#2b4f9a']];
   const ROLE = { owner: ['👑', 'בעלים', 'Owner'], editor: ['✏️', 'עריכה', 'Editor'], viewer: ['👀', 'צפייה', 'Viewer'] };
-  let boards = {}, cur = null, me = null, online = {}, ch = null, bc = null, filter = 'all', drag = null;
+  let boards = {}, cur = null, me = null, online = {}, ch = null, bc = null, filter = 'all', drag = null, down = false;
 
   /* ---------- state ---------- */
   const B = () => boards[cur];
@@ -80,6 +80,7 @@
         K().setSync(Object.keys(online).length > 1 ? 'live' : 'ok'); if (cur === id) K().refresh();
       });
       ch.subscribe(async s => {
+        const d = s === 'CHANNEL_ERROR' || s === 'TIMED_OUT'; if ((d || s === 'SUBSCRIBED') && d !== down) { down = d; if (K().tab === 'team') K().refresh(); }
         if (s === 'SUBSCRIBED') { K().setSync('ok'); await ch.track({ id: me.id, name: me.name, emoji: me.emoji, role: myRole(boards[id]) }); ch.send({ type: 'broadcast', event: 'hello', payload: { type: 'hello', id, from: me.id, tab: TAB } }); if (boards[id]) send(boards[id]); }
         if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') K().setSync('local');
       });
@@ -184,6 +185,7 @@
       const owner = myRole() === 'owner';
       return `<div class="page-h"><h1>👥 ${L('צוות', 'Team')}</h1></div>
         <section class="card"><div class="card-h"><h2>🔗 ${L('הזמנה ללוח', 'Invite to the board')}</h2></div><p class="muted" style="margin-top:0">${L('שולחים קישור, ומי שפותח אותו מצטרף מיד עם שם ודמות. בלי הרשמה.', 'Send a link, and whoever opens it joins right away with a name and avatar. No sign up.')}</p>
+          ${down ? `<p class="note">☁️ ${L('העדכון החי לא זמין כרגע. הקישור עובד ומעביר עותק של הלוח, והשינויים יסתנכרנו כשהחיבור יחזור.', 'Live updates are not available right now. The link still works and shares a copy of the board, and changes will sync when the connection is back.')}</p>` : ''}
           <div class="actions"><button class="btn primary" data-act="share">✏️ ${L('קישור לעריכה', 'Edit link')}</button><button class="btn soft" data-act="share-view">👀 ${L('קישור לצפייה', 'View link')}</button></div></section>
         <section class="card"><div class="card-h"><h2>👥 ${L('חברי הלוח', 'Board members')}</h2><span class="pill mint">🟢 ${Object.keys(online).length || 1} ${L('מחוברים', 'online')}</span></div>
           <ul class="list">${Object.values(b.members).map(m => `<li class="item"><span class="i-main">${av(m)}<span class="t-txt"><b>${esc(m.name)}${m.id === me.id ? ` (${L('אני', 'me')})` : ''}</b><span class="meta"><span>${ROLE[m.role][0]} ${L(ROLE[m.role][1], ROLE[m.role][2])}</span>${online[m.id] || m.id === me.id ? `<span>🟢 ${L('מחובר/ת', 'online')}</span>` : ''}</span></span></span>
