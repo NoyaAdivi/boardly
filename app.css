@@ -61,7 +61,7 @@ body.view-board main{ max-width:1180px }
 .kcol-add:hover{ border-color:var(--sky); color:var(--navy); transform:translateY(-3px) }
 .i-btn.sm{ width:32px; height:32px; border-radius:10px; font-weight:800 }
 .kcards{ list-style:none; margin:0; padding:0; display:grid; gap:8px; min-height:48px }
-.kcard{ position:relative; touch-action:none; user-select:none; -webkit-user-select:none; animation:popIn .35s var(--ease) }
+.kcard{ position:relative; touch-action:manipulation; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; animation:popIn .35s var(--ease) }
 .kbody{ width:100%; display:grid; gap:6px; text-align:start; background:var(--solid); border:2px solid var(--line); border-radius:16px; padding:10px 12px 10px; box-shadow:var(--sh-sm); cursor:grab; transition:transform .25s var(--ease), border-color .2s, box-shadow .2s }
 .kbody:hover{ transform:translateY(-2px); border-color:var(--sky) }
 .kbody b{ font-weight:600; line-height:1.35; padding-inline-end:30px; word-break:break-word }

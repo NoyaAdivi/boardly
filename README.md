@@ -25,6 +25,9 @@
   Boardly is a <b>shared Kanban task board</b>.<br>Drag cards between columns, invite friends <b>with a link or a QR code</b>, and every change shows up for everyone <b>live</b>.<br>With owner, editor and viewer roles, and a full history of who did what.
 </p>
 
+<!-- new -->
+<p align="center"><a href="https://noyaadivi.github.io/boardly/"><b>✨ New:</b></a> 📅 Calendar view · ☑️ Subtasks with progress · 🔍 Card search · ⌨️ Move cards from the keyboard</p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><a href="app.js"><b>✋ Drag anywhere</b></a><br><sub>mouse, touch and pen</sub></td>

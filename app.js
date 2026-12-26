@@ -7,9 +7,12 @@
   const K = () => window.Core;
   const CFG = window.BOARDLY_CONFIG || {};
   const EMO = ['🦊', '🐼', '🐨', '🦁', '🐸', '🐙', '🦄', '🐝', '🐧', '🦉', '🐢', '🐳'];
-  const LABELS = [['sky', '#7cc4ef'], ['mint', '#8fdcc0'], ['lilac', '#b4a9f2'], ['blush', '#f6b8c6'], ['navy', '#2b4f9a']];
+  const LABELS = [['sky', '#9fd3f5', 'תכלת', 'Sky'], ['mint', '#9fe0c8', 'מנטה', 'Mint'], ['lilac', '#c3baf6', 'לילך', 'Lilac'], ['blush', '#f7c1ce', 'ורוד', 'Pink'], ['navy', '#8fa8dc', 'כחול', 'Blue']];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = () => iso(new Date());
+  const inDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
   const ROLE = { owner: ['👑', 'בעלים', 'Owner'], editor: ['✏️', 'עריכה', 'Editor'], viewer: ['👀', 'צפייה', 'Viewer'] };
-  let boards = {}, cur = null, me = null, online = {}, ch = null, bc = null, filter = 'all', drag = null, down = false;
+  let boards = {}, cur = null, me = null, online = {}, ch = null, bc = null, filter = 'all', drag = null, down = false, find = '', mode = 'cols', month = null, focusCard = null;
 
   /* ---------- state ---------- */
   const B = () => boards[cur];
@@ -24,8 +27,12 @@
     const b = { id, name, v: Date.now(), owner: me.id, myRole: 'owner', members: { [me.id]: { ...me, role: 'owner' } }, cols: cols.map(n => ({ id: uid(), name: n })), cards: [], log: [] };
     if (tpl === 'demo') {
       const c = b.cols;
-      [[0, L('לעצב את מסך הכניסה', 'Design the login screen'), 'lilac'], [0, L('לכתוב בדיקות לשרת', 'Write server tests'), 'mint'], [1, L('גרירת כרטיסים בטלפון', 'Card dragging on phones'), 'sky'], [1, L('הרשאות לפי תפקיד', 'Role based permissions'), 'navy'], [2, L('הקמת הריפו', 'Set up the repo'), 'blush']]
-        .forEach(([ci, t, lab], i) => b.cards.push({ id: uid(), col: c[ci].id, title: t, desc: '', label: lab, who: i % 2 ? me.id : '', due: '', at: Date.now() - i * 36e5 }));
+      const T = (...x) => x.map(([t, d]) => ({ t, d: !!d }));
+      [[0, L('לעצב את מסך הכניסה', 'Design the login screen'), 'lilac', inDays(3), T([L('סקיצה', 'Sketch'), 1], [L('צבעים', 'Colors')], [L('מצב כהה', 'Dark mode')])],
+        [0, L('לכתוב בדיקות לשרת', 'Write server tests'), 'mint', inDays(6), []], [0, L('להכין מצגת', 'Prepare the slides'), 'blush', inDays(12), T([L('פתיחה', 'Opening')], [L('הדגמה חיה', 'Live demo')])],
+        [1, L('גרירת כרטיסים בטלפון', 'Card dragging on phones'), 'sky', inDays(1), T([L('אצבע', 'Finger'), 1], [L('עכבר', 'Mouse'), 1], [L('מקלדת', 'Keyboard')])], [1, L('הרשאות לפי תפקיד', 'Role based permissions'), 'navy', '', []],
+        [2, L('הקמת הריפו', 'Set up the repo'), 'blush', '', T([L('README', 'README'), 1], [L('בדיקות אוטומטיות', 'Automatic tests'), 1])]]
+        .forEach(([ci, t, lab, due, todo], i) => b.cards.push({ id: uid(), col: c[ci].id, title: t, desc: '', label: lab, who: i % 2 ? me.id : '', due, todo, at: Date.now() - i * 36e5 }));
     }
     return b;
   }
@@ -145,28 +152,59 @@
       if (!b) return `<div class="page-h"><h1>📋 ${L('לוח', 'Board')}</h1></div><div id="dyn"></div>`;
       return `<div class="page-h"><h1>📋 ${esc(b.name)}</h1><div class="page-btns">
         <button class="btn soft" data-act="share" style="min-height:42px;padding:0 14px">🔗<span class="bt"> ${L('הזמנה', 'Invite')}</span></button>
+        <button class="btn soft" data-act="mode" aria-pressed="${mode === 'cal'}" style="min-height:42px;padding:0 14px">${mode === 'cal' ? '📋' : '📅'}<span class="bt"> ${mode === 'cal' ? L('עמודות', 'Columns') : L('לוח שנה', 'Calendar')}</span></button>
         ${myRole() === 'owner' ? `<button class="btn soft" data-act="board-set" style="min-height:42px;padding:0 14px">⚙️<span class="bt"> ${L('הגדרות', 'Settings')}</span></button>` : ''}</div></div>
+        <label class="b-find"><span aria-hidden="true">🔎</span><input id="b-q" type="search" autocomplete="off" value="${esc(find)}" placeholder="${L('חיפוש כרטיס...', 'Find a card...')}" aria-label="${L('חיפוש כרטיס בלוח', 'Find a card on the board')}"></label>
         <div id="dyn"></div>`;
     },
     body() {
       const { L, esc, chips, empty } = K(), b = B();
       if (!b) return empty('📋', L('עוד לא נבחר לוח.', 'No board selected yet.'), `<button class="btn primary" data-act="new-board">➕ ${L('לוח חדש', 'New board')}</button> <button class="btn soft" data-act="demo">🧪 ${L('לוח לדוגמה', 'Demo board')}</button>`);
-      const ok = c => filter === 'all' || (filter === 'mine' && c.who === me.id) || (filter === 'late' && c.due && c.due < new Date().toISOString().slice(0, 10)) || filter === c.label;
-      const ro = !can();
-      return `${chips('flt', [['all', `🃏 ${L('הכל', 'All')}`], ['mine', `🙋 ${L('שלי', 'Mine')}`], ['late', `⏰ ${L('באיחור', 'Late')}`], ...LABELS.map(([k, c]) => [k, `<span class="lab-dot" style="background:${c}"></span>`])], filter, 'scroll')}
-        ${ro ? `<p class="note">👀 ${L('יש לך הרשאת צפייה. בעלי הלוח יכולים לשנות אותה בלשונית הצוות.', 'You can view only. The board owner can change it in the Team tab.')}</p>` : `<p class="tag-tip">✋ ${L('גוררים כרטיס לעמודה אחרת, או לוחצים עליו לעריכה', 'Drag a card to another column, or tap it to edit')}</p>`}
-        <div class="kan" role="list">${b.cols.map((col, ci) => { const cs = b.cards.filter(c => c.col === col.id); return `<section class="kcol" role="listitem" data-col="${col.id}" aria-label="${esc(col.name)}">
+      const last = b.cols[b.cols.length - 1]?.id, hit = c => !find || (c.title + ' ' + (c.desc || '') + ' ' + (c.todo || []).map(x => x.t).join(' ')).toLowerCase().includes(find.toLowerCase());
+      const ok = c => hit(c) && (filter === 'all' || (filter === 'mine' && c.who === me.id) || (filter === 'late' && c.due && c.due < today() && c.col !== last) || filter === c.label);
+      const ro = !can(), found = find ? b.cards.filter(ok).length : 0;
+      return `${chips('flt', [['all', `🃏 ${L('הכל', 'All')}`], ['mine', `🙋 ${L('שלי', 'Mine')}`], ['late', `⏰ ${L('באיחור', 'Late')}`], ...LABELS.map(([k, c, he, en]) => [k, `<span class="lab-dot" style="background:${c}"></span><span class="sr">${L('רק', 'Only')} ${L(he, en)}</span>`])], filter, 'scroll')}
+        ${find ? `<p class="tag-tip" role="status">${found ? `🔎 ${L(found === 1 ? 'נמצא כרטיס אחד' : `נמצאו ${found} כרטיסים`, found === 1 ? '1 card found' : `${found} cards found`)}` : `🤷 ${L('אין כרטיס כזה בלוח', 'No such card on this board')}`}</p>` : ''}
+        ${mode === 'cal' ? calendar(b, ok, last) : ''}${mode === 'cal' ? '' : ro ? `<p class="note">👀 ${L('יש לך הרשאת צפייה. בעלי הלוח יכולים לשנות אותה בלשונית הצוות.', 'You can view only. The board owner can change it in the Team tab.')}</p>` : `<p class="tag-tip">✋ ${L('גוררים כרטיס לעמודה אחרת, או לוחצים עליו לעריכה. במקלדת: Alt עם החצים.', 'Drag a card to another column, or tap it to edit. On a keyboard: Alt and the arrows.')}</p>`}
+        <div class="kan" ${mode === 'cal' ? 'hidden' : ''}>${b.cols.map((col, ci) => { const cs = b.cards.filter(c => c.col === col.id); return `<section class="kcol" data-col="${col.id}" aria-label="${esc(col.name)}">
           <header><h2>${esc(col.name)}</h2><span class="pill">${cs.length}</span>${ro ? '' : `<button class="i-btn sm" data-act="col-edit" data-id="${col.id}" aria-label="${L('עריכת העמודה', 'Edit column')} ${esc(col.name)}">⋯</button>`}</header>
           <ul class="kcards" data-col="${col.id}">${cs.map(c => `<li class="kcard ${ok(c) ? '' : 'dim'} ${ci === b.cols.length - 1 ? 'is-done' : ''}" data-id="${c.id}" ${ro ? '' : 'data-drag'}><button class="kbody" data-act="card" data-id="${c.id}" aria-label="${esc(c.title)}. ${L('פתיחה', 'Open')}">
             <span class="lab" style="background:${(LABELS.find(l => l[0] === c.label) || LABELS[0])[1]}" aria-hidden="true"></span><b>${esc(c.title)}</b>
-            <span class="meta">${c.due ? `<span class="${c.due < new Date().toISOString().slice(0, 10) && ci < b.cols.length - 1 ? 'due-late' : ''}">📅 ${K().fmtDate(c.due, { day: 'numeric', month: 'short' })}</span>` : ''}${c.desc ? '<span>📝</span>' : ''}</span>
+            <span class="meta">${c.due ? `<span class="${c.due < today() && ci < b.cols.length - 1 ? 'due-late' : ''}">📅 ${K().fmtDate(c.due, { day: 'numeric', month: 'short' })}</span>` : ''}${c.desc ? '<span>📝</span>' : ''}${c.todo && c.todo.length ? `<span>☑️ ${c.todo.filter(x => x.d).length}/${c.todo.length}</span>` : ''}</span>
+            ${c.todo && c.todo.length ? `<span class="kbar" aria-hidden="true"><i style="width:${Math.round(c.todo.filter(x => x.d).length / c.todo.length * 100)}%"></i></span>` : ''}
             ${c.who && b.members[c.who] ? av(b.members[c.who], 'sm kwho') : ''}</button></li>`).join('')}
             ${cs.length ? '' : `<li class="kempty">${L('אפשר לגרור לכאן', 'Drop cards here')}</li>`}</ul>
           ${ro ? '' : `<button class="kadd" data-act="new-card" data-id="${col.id}">➕ ${L('כרטיס', 'Card')}</button>`}</section>`; }).join('')}
           ${ro ? '' : `<button class="kcol kcol-add" data-act="col-add">➕ ${L('עמודה חדשה', 'New column')}</button>`}</div>`;
     },
-    after(root) { root.querySelectorAll('[data-drag]').forEach(el => el.addEventListener('pointerdown', startDrag)); }
+    after(root) {
+      root.querySelectorAll('[data-drag]').forEach(el => { el.addEventListener('pointerdown', startDrag); el.addEventListener('keydown', keyMove); });
+      const q = root.querySelector('#b-q'); if (q && !q.dataset.on) { q.dataset.on = 1; q.oninput = () => { find = q.value.trim(); K().refresh(); }; }
+      if (focusCard) { const k = root.querySelector(`.kcard[data-id="${focusCard}"] .kbody`); focusCard = null; k && k.focus(); }
+    }
   };
+  /* the same cards on a month page, by due date */
+  function calendar(b, ok, last) {
+    const { L, esc } = K(), base = month || new Date(), y = base.getFullYear(), m = base.getMonth(), first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), t = today();
+    const cells = [...Array(first.getDay()).fill(null), ...Array.from({ length: days }, (_, i) => iso(new Date(y, m, i + 1)))];
+    while (cells.length % 7) cells.push(null);
+    const names = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, 1 + i).toLocaleDateString(K().LOC(), { weekday: 'short' }).replace('יום ', ''));
+    const none = b.cards.filter(c => !c.due && ok(c));
+    return `<section class="cal"><div class="cal-h"><button class="i-btn" data-act="cal-nav" data-d="-1" aria-label="${L('החודש הקודם', 'Previous month')}">${L('→', '←')}</button><h2 aria-live="polite">${first.toLocaleDateString(K().LOC(), { month: 'long', year: 'numeric' })}</h2><button class="i-btn" data-act="cal-nav" data-d="1" aria-label="${L('החודש הבא', 'Next month')}">${L('←', '→')}</button></div>
+      <div class="cal-g">${names.map(n => `<span class="cal-n" aria-hidden="true">${n}</span>`).join('')}${cells.map(d => { if (!d) return '<span class="cal-d off" aria-hidden="true"></span>'; const cs = b.cards.filter(c => c.due === d && ok(c));
+        return `<div class="cal-d ${d === t ? 'now' : ''} ${cs.length ? 'has' : ''}"><time datetime="${d}">${+d.slice(8)}</time>${cs.map(c => `<button data-act="card" data-id="${c.id}" class="cal-c ${c.col === last ? 'ok' : d < t ? 'late' : ''}" style="--c:${(LABELS.find(l => l[0] === c.label) || LABELS[0])[1]}">${esc(c.title)}</button>`).join('')}</div>`; }).join('')}</div>
+      ${none.length ? `<p class="muted cal-none">${L('בלי תאריך:', 'No date:')} ${none.map(c => `<button class="link-btn" data-act="card" data-id="${c.id}">${esc(c.title)}</button>`).join(' · ')}</p>` : ''}</section>`;
+  }
+  /* Alt + arrows move the focused card, so the board works without a mouse */
+  function keyMove(e) {
+    if (!e.altKey || !/^Arrow/.test(e.key)) return;
+    const b = B(), id = e.currentTarget.dataset.id, c = b.cards.find(x => x.id === id); if (!c) return;
+    e.preventDefault();
+    const ci = b.cols.findIndex(x => x.id === c.col), same = b.cards.filter(x => x.col === c.col), i = same.indexOf(c);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const j = i + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= same.length) return; focusCard = id; moveCard(id, c.col, j); return; }
+    const to = b.cols[ci + ((e.key === 'ArrowLeft') !== K().EN() ? 1 : -1)]; if (!to) return;
+    focusCard = id; moveCard(id, to.id, b.cards.filter(x => x.col === to.id).length);
+  }
   const activity = {
     body() {
       const { L, esc, empty } = K(), b = B();
@@ -201,8 +239,13 @@
   /* ---------- drag and drop (mouse, touch, pen) ---------- */
   function startDrag(e) {
     if (e.button > 0) return;
-    const el = e.currentTarget, sx = e.clientX, sy = e.clientY; let started = false, ghost = null, ph = null;
+    const el = e.currentTarget, sx = e.clientX, sy = e.clientY, touch = e.pointerType === 'touch'; let started = false, ghost = null, ph = null, held = !touch;
+    // on a phone a short hold picks the card up, and a plain swipe still scrolls the page
+    const hold = touch ? setTimeout(() => { held = true; el.classList.add('held'); navigator.vibrate?.(12); }, 230) : 0;
+    const block = ev => { if (held) ev.preventDefault(); };
+    if (touch) el.addEventListener('touchmove', block, { passive: false });
     const move = ev => {
+      if (!held) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) up(); return; }
       if (!started) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return; started = true; drag = el.dataset.id;
         const r = el.getBoundingClientRect(); ghost = el.cloneNode(true); ghost.className = 'kcard ghost'; ghost.style.width = r.width + 'px'; document.body.append(ghost);
         ghost.dx = sx - r.left; ghost.dy = sy - r.top; ph = document.createElement('li'); ph.className = 'kph'; ph.style.height = r.height + 'px'; el.after(ph); el.classList.add('lifted'); navigator.vibrate?.(10); }
@@ -218,6 +261,7 @@
       const kan = document.querySelector('.kan'); if (kan) { const r = kan.getBoundingClientRect(); if (ev.clientX < r.left + 40) kan.scrollLeft -= 12; if (ev.clientX > r.right - 40) kan.scrollLeft += 12; }
     };
     const up = () => {
+      clearTimeout(hold); el.removeEventListener('touchmove', block); el.classList.remove('held');
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!started) return;
       const list = ph.parentElement, col = list?.dataset.col, idx = [...list.children].filter(x => x.classList.contains('kcard') && !x.classList.contains('lifted') || x === ph).indexOf(ph);
@@ -257,17 +301,25 @@
   }
   let tplPick = 'basic';
   function cardSheet(id, col) {
-    const { L, esc, sheet } = K(), b = B(), c = id ? b.cards.find(x => x.id === id) : { title: '', desc: '', label: 'sky', who: '', due: '', col };
+    const { L, esc, sheet } = K(), b = B(), c = id ? b.cards.find(x => x.id === id) : { title: '', desc: '', label: 'sky', who: '', due: '', todo: [], col };
     if (!c) return; const ro = !can();
+    const row = x => `<li><label><input type="checkbox" ${x.d ? 'checked' : ''} aria-label="${L('בוצע', 'Done')}"><input type="text" maxlength="80" value="${esc(x.t)}" aria-label="${L('תת משימה', 'Subtask')}"></label><button type="button" class="i-btn sm" data-todo-del aria-label="${L('מחיקת תת משימה', 'Delete subtask')}">✕</button></li>`;
     sheet(() => `<h2 id="sheet-title">${id ? (ro ? '🃏' : '✏️') + ' ' + esc(c.title) : `➕ ${L('כרטיס חדש', 'New card')}`}</h2>
       <form class="form" data-form="card" data-id="${id || ''}"><fieldset ${ro ? 'disabled' : ''} style="border:0;padding:0;margin:0;display:grid;gap:16px">
       <label class="field"><span>${L('כותרת', 'Title')}</span><input name="title" required maxlength="80" value="${esc(c.title)}"></label>
-      <label class="field"><span>${L('פירוט', 'Details')}</span><textarea name="desc" maxlength="800">${esc(c.desc)}</textarea></label>
+      <label class="field"><span>${L('פירוט', 'Details')}</span><textarea name="desc" maxlength="800" style="min-height:76px">${esc(c.desc)}</textarea></label>
+      <div class="field"><span>☑️ ${L('תת משימות', 'Subtasks')}</span><ul class="todo" id="todo">${(c.todo || []).map(row).join('')}</ul>${ro ? '' : `<div class="todo-add"><input type="text" id="todo-new" maxlength="80" placeholder="${L('למשל: לבדוק בטלפון', 'e.g. Check on a phone')}" aria-label="${L('תת משימה חדשה', 'New subtask')}"><button type="button" class="btn soft" data-todo-add>➕ ${L('הוספה', 'Add')}</button></div>`}</div>
       <div class="grid2"><label class="field"><span>${L('עמודה', 'Column')}</span><select name="col">${b.cols.map(x => `<option value="${x.id}" ${x.id === c.col ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="field"><span>${L('תאריך יעד', 'Due date')}</span><input type="date" name="due" value="${esc(c.due)}"></label></div>
       <label class="field"><span>${L('מי אחראי/ת', 'Assigned to')}</span><select name="who"><option value="">👐 ${L('מי שפנוי', 'Anyone')}</option>${Object.values(b.members).map(m => `<option value="${m.id}" ${m.id === c.who ? 'selected' : ''}>${esc(m.emoji)} ${esc(m.name)}</option>`).join('')}</select></label>
-      <div class="field"><span>${L('צבע', 'Color')}</span><div class="chips" role="radiogroup">${LABELS.map(([k, col2]) => `<label class="lab-pick"><input type="radio" name="label" value="${k}" ${k === c.label ? 'checked' : ''}><span style="background:${col2}" aria-label="${k}"></span></label>`).join('')}</div></div>
-      </fieldset>${ro ? `<p class="note">👀 ${L('צפייה בלבד', 'View only')}</p>` : `<div class="actions"><button class="btn primary">💾 ${L('שמירה', 'Save')}</button>${id ? `<button type="button" class="btn danger" data-act="del-card" data-id="${id}">🗑️ ${L('מחיקה', 'Delete')}</button>` : ''}</div>`}</form>`);
+      <div class="field"><span>${L('צבע', 'Color')}</span><div class="chips" role="radiogroup">${LABELS.map(([k, col2, he, en]) => `<label class="lab-pick" title="${L(he, en)}"><input type="radio" name="label" value="${k}" aria-label="${L(he, en)}" ${k === c.label ? 'checked' : ''}><span style="background:${col2}" aria-hidden="true"></span></label>`).join('')}</div></div>
+      </fieldset>${ro ? `<p class="note">👀 ${L('צפייה בלבד', 'View only')}</p>` : `<div class="actions"><button class="btn primary">💾 ${L('שמירה', 'Save')}</button>${id ? `<button type="button" class="btn danger" data-act="del-card" data-id="${id}">🗑️ ${L('מחיקה', 'Delete')}</button>` : ''}</div>`}</form>`, box => {
+      const ul = box.querySelector('#todo'), inp = box.querySelector('#todo-new');
+      const put = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } ul.insertAdjacentHTML('beforeend', row({ t: v })); inp.value = ''; inp.focus(); };
+      box.querySelector('[data-todo-add]')?.addEventListener('click', put);
+      inp?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); put(); } });
+      ul.addEventListener('click', e => { const x = e.target.closest('[data-todo-del]'); if (x) x.closest('li').remove(); });
+    });
   }
   function colSheet(id) {
     const { L, esc, sheet } = K(), col = B().cols.find(x => x.id === id); if (!col) return;
@@ -296,9 +348,10 @@
     tagline: ['לוח משימות משותף לכל הצוות, בזמן אמת', 'A shared task board for the whole team, live'],
     privacy: { he: 'הלוחות נשמרים בדפדפן שלך. כשהלוח פתוח, השינויים נשלחים בזמן אמת דרך ערוץ Supabase Realtime רק למי שפתח את אותו לוח, ולא נשמרים בשרת. קישור הזמנה מכיל עותק של הלוח.', en: 'Boards are kept in your browser. While a board is open, changes are sent live through a Supabase Realtime channel only to people who have the same board open, and are not stored on a server. An invite link holds a copy of the board.' },
     terms: { he: 'ההרשאות נאכפות באפליקציה, לכן כדאי לשתף קישורים רק עם אנשים שסומכים עליהם.', en: 'Roles are enforced by the app, so only share links with people you trust.' },
-    a11yLimits: { he: ['גרירת כרטיסים דורשת עכבר או מגע. אפשר תמיד לפתוח כרטיס ולבחור לו עמודה מהרשימה, גם במקלדת'], en: ['Dragging cards needs a mouse or touch. You can always open a card and pick its column from a list, also by keyboard'] },
+    a11yLimits: { he: ['גרירה היא בעכבר או במגע. במקלדת מזיזים כרטיס עם Alt והחצים, או פותחים אותו ובוחרים עמודה מהרשימה'], en: ['Dragging is for mouse and touch. On a keyboard, move a card with Alt and the arrows, or open it and pick a column from the list'] },
     help: [['📋', 'לוח עם עמודות', 'כל כרטיס עובר בין "לעשות", "בתהליך" ו"הושלם". אפשר להוסיף ולשנות עמודות.', 'A board with columns', 'Every card moves from "To do" to "In progress" to "Done". You can add and rename columns.'],
       ['✋', 'גוררים כרטיסים', 'בעכבר או באצבע. מגיעים ל"הושלם"? קונפטי 🎉', 'Drag cards', 'With a mouse or a finger. Reach "Done"? Confetti 🎉'],
+      ['☑️', 'תת משימות ולוח שנה', 'בכל כרטיס אפשר לפרק את העבודה לצעדים, ובכפתור 📅 רואים את הכל לפי תאריך.', 'Subtasks and calendar', 'Split a card into small steps, and use 📅 to see everything by date.'],
       ['🔗', 'מזמינים בקישור', 'קישור לעריכה או לצפייה בלבד, גם בוואטסאפ ובקוד QR.', 'Invite with a link', 'An edit link or a view only link, also on WhatsApp and as a QR code.'],
       ['⚡', 'הכל בזמן אמת', 'כל מי שפתח את הלוח רואה כל שינוי מיד, והיסטוריה מלאה נשמרת.', 'Everything is live', 'Everyone with the board open sees every change at once, with a full history.']],
     views: [{ id: 'home', icon: '🏠', he: 'בית', en: 'Home', ...home }, { id: 'board', icon: '📋', he: 'לוח', en: 'Board', ...board }, { id: 'activity', icon: '⚡', he: 'פעילות', en: 'Activity', ...activity }, { id: 'team', icon: '👥', he: 'צוות', en: 'Team', ...team }],
@@ -326,7 +379,11 @@
       },
       board(f, d) { if (!me.name) return meSheet(true); const b = newBoard(String(d.get('name')).trim(), tplPick); tplPick = 'basic'; boards[b.id] = b; cur = b.id; log(b, K().L('פתח/ה את הלוח', 'opened the board'), '🎉'); saveAll(); K().closeSheet(); connect(); K().go('board'); K().confetti(innerWidth / 2, 160, 50); },
       card(f, d) {
-        const id = f.dataset.id, data = { title: String(d.get('title')).trim(), desc: String(d.get('desc') || '').trim(), col: d.get('col'), due: d.get('due') || '', who: d.get('who') || '', label: d.get('label') || 'sky' };
+        const id = f.dataset.id, data = { title: String(d.get('title')).trim(), desc: String(d.get('desc') || '').trim(), col: d.get('col'), due: d.get('due') || '', who: d.get('who') || '', label: d.get('label') || 'sky',
+          todo: [...f.querySelectorAll('#todo li')].map(li => ({ t: li.querySelector('[type=text]').value.trim(), d: li.querySelector('[type=checkbox]').checked })).filter(x => x.t) };
+        const extra = f.querySelector('#todo-new')?.value.trim(); if (extra) data.todo.push({ t: extra, d: false });
+        const old = id && B().cards.find(x => x.id === id), was = old && (old.todo || []).length && (old.todo || []).every(x => x.d), full = data.todo.length && data.todo.every(x => x.d);
+        if (full && !was) setTimeout(() => { K().confetti(innerWidth / 2, 180, 40); }, 260);
         K().closeSheet();
         if (id) change(b => Object.assign(b.cards.find(x => x.id === id), data), K().L(`עדכן/ה את "${data.title}"`, `updated "${data.title}"`), '✏️');
         else change(b => b.cards.push({ id: K().uid(), at: Date.now(), ...data }), K().L(`הוסיף/ה את "${data.title}"`, `added "${data.title}"`), '➕');
@@ -334,9 +391,11 @@
       col(f, d) { const id = f.dataset.id, name = String(d.get('name')).trim(); K().closeSheet(); change(b => { b.cols.find(x => x.id === id).name = name; }, K().L(`שינה/תה שם עמודה ל"${name}"`, `renamed a column to "${name}"`), '🏷️'); }
     },
     acts: {
+      mode() { mode = mode === 'cal' ? 'cols' : 'cal'; month = null; K().go('board', false); },
+      'cal-nav'(a) { const m0 = month || new Date(); month = new Date(m0.getFullYear(), m0.getMonth() + +a.dataset.d, 1); K().refresh(); },
       me: () => meSheet(false), 'new-board': boardSheet,
       demo() { if (!me.name) return meSheet(true); const b = newBoard(K().L('פרויקט גמר 🎓', 'Final project 🎓'), 'demo'); boards[b.id] = b; cur = b.id; log(b, K().L('פתח/ה את הלוח לדוגמה', 'opened the demo board'), '🧪'); saveAll(); connect(); K().go('board'); },
-      open(a) { cur = a.dataset.id; saveAll(); filter = 'all'; connect(); K().go('board'); },
+      open(a) { cur = a.dataset.id; saveAll(); filter = 'all'; find = ''; mode = 'cols'; connect(); K().go('board'); },
       card(a) { if (drag) return; cardSheet(a.dataset.id); },
       'new-card'(a) { cardSheet(null, a.dataset.id); },
       'del-card'(a) { const c = B().cards.find(x => x.id === a.dataset.id); K().closeSheet(); change(b => { b.cards = b.cards.filter(x => x.id !== a.dataset.id); }, K().L(`מחק/ה את "${c.title}"`, `deleted "${c.title}"`), '🗑️'); },
